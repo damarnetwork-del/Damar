@@ -1,0 +1,13 @@
+{
+  "name": "sirekap-dgn-server",
+  "version": "1.0.0",
+  "description": "Server untuk menjalankan aplikasi Sirekap Damar Global Network secara lokal.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install-dependencies": "npm install"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

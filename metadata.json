@@ -1,0 +1,5 @@
+{
+  "name": "Sirekap Damar Global Network update",
+  "description": "Aplikasi web Sirekap Damar Global Network untuk mencatat transaksi kas masuk dan keluar, serta menghitung rincian laba rugi secara otomatis. Simpan data Anda dengan aman di browser.",
+  "requestFramePermissions": []
+}

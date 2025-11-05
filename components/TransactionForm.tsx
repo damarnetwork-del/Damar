@@ -10,12 +10,17 @@ interface TransactionFormProps {
   onCancelEdit: () => void;
 }
 
+const INCOME_CATEGORIES = ['Iuran', 'Penjualan', 'Layanan', 'Gaji', 'Lain-lain'];
+const EXPENSE_CATEGORIES = ['Operasional', 'Listrik', 'Internet', 'Gaji Karyawan', 'Transportasi', 'Lain-lain'];
+
+
 const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, editingTransaction, onUpdateTransaction, onCancelEdit }) => {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [type, setType] = useState<TransactionType>(TransactionType.INCOME);
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [proof, setProof] = useState<string | null>(null);
+  const [category, setCategory] = useState('');
 
   const isEditing = !!editingTransaction;
 
@@ -26,10 +31,18 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
       setType(editingTransaction.type);
       setDate(editingTransaction.date);
       setProof(editingTransaction.proof ?? null);
+      setCategory(editingTransaction.category ?? '');
     } else {
       resetForm();
     }
   }, [editingTransaction]);
+  
+  // Reset category when type changes
+  useEffect(() => {
+    if (!isEditing) {
+       setCategory('');
+    }
+  }, [type, isEditing]);
 
   const resetForm = () => {
     setDescription('');
@@ -37,6 +50,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
     setType(TransactionType.INCOME);
     setDate(new Date().toISOString().split('T')[0]);
     setProof(null);
+    setCategory('');
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,8 +68,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!description || !amount || !date) {
-        alert("Harap isi semua kolom.");
+    if (!description || !amount || !date || !category) {
+        alert("Harap isi semua kolom, termasuk kategori.");
         return;
     }
     
@@ -64,6 +78,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
       amount: parseFloat(amount),
       type,
       date,
+      category,
       proof: proof ?? undefined,
     };
 
@@ -80,6 +95,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
   const expenseActive = type === TransactionType.EXPENSE ? "bg-red-600 text-white shadow-lg" : "bg-gray-100 text-gray-700 hover:bg-gray-200";
   const inputClasses = "mt-1 block w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm";
   
+  const currentCategories = type === TransactionType.INCOME ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
       <h2 className="text-xl font-bold mb-5 text-gray-800">{isEditing ? 'Edit Transaksi' : 'Tambah Transaksi Baru'}</h2>
@@ -118,6 +135,21 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
             required
             min="0"
           />
+        </div>
+        <div>
+          <label htmlFor="category" className="block text-sm font-medium text-gray-600">Kategori</label>
+          <select
+            id="category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className={inputClasses}
+            required
+          >
+            <option value="" disabled>Pilih Kategori</option>
+            {currentCategories.map(cat => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
         </div>
         <div>
           <label htmlFor="date" className="block text-sm font-medium text-gray-600">Tanggal</label>

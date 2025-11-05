@@ -13,6 +13,8 @@ import CashIcon from './icons/CashIcon';
 import UsersIcon from './icons/UsersIcon';
 import InvoiceIcon from './icons/InvoiceIcon';
 import LogoutIcon from './icons/LogoutIcon';
+import Filter, { Filters } from './Filter';
+import CategoryChart from './CategoryChart';
 
 interface DashboardProps {
     currentUser: User;
@@ -25,6 +27,25 @@ const Dashboard: React.FC<DashboardProps> = ({ currentUser, onLogout }) => {
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [activeView, setActiveView] = useState<'transactions' | 'customers' | 'invoice'>('transactions');
+  const [filters, setFilters] = useState<Filters>({
+    dateFrom: '',
+    dateTo: '',
+    type: 'all',
+    description: '',
+  });
+
+  const handleFilterChange = <K extends keyof Filters>(key: K, value: Filters[K]) => {
+      setFilters(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleResetFilters = () => {
+      setFilters({
+          dateFrom: '',
+          dateTo: '',
+          type: 'all',
+          description: '',
+      });
+  };
 
   const addTransaction = (transaction: Omit<Transaction, 'id'>) => {
     const newTransaction: Transaction = {
@@ -88,6 +109,7 @@ const Dashboard: React.FC<DashboardProps> = ({ currentUser, onLogout }) => {
           description: `Iuran Bulanan - ${customerToUpdate.name}`,
           amount: customerToUpdate.fee,
           type: TransactionType.INCOME,
+          category: 'Iuran',
           date: new Date().toISOString().split('T')[0],
         });
       }
@@ -143,6 +165,33 @@ const Dashboard: React.FC<DashboardProps> = ({ currentUser, onLogout }) => {
   const sortedTransactions = useMemo(() => {
     return [...transactions].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [transactions]);
+
+  const filteredTransactions = useMemo(() => {
+    return sortedTransactions.filter(transaction => {
+        const transactionDate = new Date(transaction.date);
+        const dateFrom = filters.dateFrom ? new Date(filters.dateFrom) : null;
+        const dateTo = filters.dateTo ? new Date(filters.dateTo) : null;
+        
+        if (dateFrom) {
+            dateFrom.setHours(0, 0, 0, 0);
+        }
+        if (dateTo) {
+            dateTo.setHours(23, 59, 59, 999);
+        }
+
+        const dateMatch = 
+            (!dateFrom || transactionDate >= dateFrom) && 
+            (!dateTo || transactionDate <= dateTo);
+            
+        const typeMatch = 
+            filters.type === 'all' || transaction.type === filters.type;
+
+        const descriptionMatch = 
+            transaction.description.toLowerCase().includes(filters.description.toLowerCase());
+
+        return dateMatch && typeMatch && descriptionMatch;
+    });
+  }, [sortedTransactions, filters]);
 
   const chartData = useMemo<ChartDataPoint[]>(() => {
     const aggregated: { [key: string]: { income: number; expense: number } } = {};
@@ -246,8 +295,14 @@ const Dashboard: React.FC<DashboardProps> = ({ currentUser, onLogout }) => {
 
             <div className="lg:col-span-2 space-y-8">
                 <Chart data={chartData} />
+                <CategoryChart transactions={transactions} />
+                <Filter
+                  filters={filters}
+                  onFilterChange={handleFilterChange}
+                  onResetFilters={handleResetFilters}
+                />
                 <TransactionList 
-                transactions={sortedTransactions} 
+                transactions={filteredTransactions} 
                 onDeleteTransaction={deleteTransaction}
                 onSetEditingTransaction={handleSetEditingTransaction}
                 />

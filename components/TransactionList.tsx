@@ -62,7 +62,7 @@ const TransactionList: React.FC<TransactionListProps> = ({ transactions, onDelet
     doc.setFontSize(18);
     doc.text('Laporan Transaksi', 14, 22);
 
-    const tableColumn = ["Tanggal", "Deskripsi", "Jenis", "Jumlah"];
+    const tableColumn = ["Tanggal", "Deskripsi", "Kategori", "Jenis", "Jumlah"];
     const tableRows: (string|number)[][] = [];
 
     const sortedTransactionsForPDF = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -71,6 +71,7 @@ const TransactionList: React.FC<TransactionListProps> = ({ transactions, onDelet
       const transactionData = [
         formatDate(transaction.date),
         transaction.description,
+        transaction.category ?? 'Tanpa Kategori',
         transaction.type === TransactionType.INCOME ? 'Pemasukan' : 'Pengeluaran',
         formatCurrency(transaction.amount)
       ];
@@ -119,7 +120,15 @@ const TransactionList: React.FC<TransactionListProps> = ({ transactions, onDelet
                       <span className={`w-1.5 h-10 rounded-full ${typeIndicatorColor}`}></span>
                       <div className="flex-1">
                         <p className="font-semibold text-gray-800">{transaction.description}</p>
-                        <p className="text-sm text-gray-500">{formatDate(transaction.date)}</p>
+                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <span>{formatDate(transaction.date)}</span>
+                            {transaction.category && (
+                                <>
+                                <span className="text-gray-300">&bull;</span>
+                                <span className="font-medium">{transaction.category}</span>
+                                </>
+                            )}
+                        </div>
                       </div>
                     </div>
                     <div className="flex items-center space-x-1">

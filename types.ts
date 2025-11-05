@@ -10,6 +10,7 @@ export interface Transaction {
   amount: number;
   type: TransactionType;
   proof?: string; // URL data base64 dari gambar bukti
+  category?: string; // Kategori transaksi
 }
 
 export interface Customer {

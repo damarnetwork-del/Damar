@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Transaction, TransactionType } from '../types';
+import { Transaction, TransactionType, TransactionMode } from '../types';
 import CameraIcon from './icons/CameraIcon';
 import TrashIcon from './icons/TrashIcon';
 
@@ -21,6 +21,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [proof, setProof] = useState<string | null>(null);
   const [category, setCategory] = useState('');
+  const [mode, setMode] = useState<TransactionMode>(TransactionMode.TRANSFER);
 
   const isEditing = !!editingTransaction;
 
@@ -32,6 +33,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
       setDate(editingTransaction.date);
       setProof(editingTransaction.proof ?? null);
       setCategory(editingTransaction.category ?? '');
+      setMode(editingTransaction.mode ?? TransactionMode.TRANSFER);
     } else {
       resetForm();
     }
@@ -51,6 +53,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
     setDate(new Date().toISOString().split('T')[0]);
     setProof(null);
     setCategory('');
+    setMode(TransactionMode.TRANSFER);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,13 +75,20 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
         alert("Harap isi semua kolom, termasuk kategori.");
         return;
     }
+
+    const parsedAmount = parseFloat(amount);
+    if (isNaN(parsedAmount) || parsedAmount < 0) {
+      alert("Jumlah transaksi harus berupa angka positif.");
+      return;
+    }
     
     const transactionData = {
       description,
-      amount: parseFloat(amount),
+      amount: parsedAmount,
       type,
       date,
       category,
+      mode,
       proof: proof ?? undefined,
     };
 
@@ -93,6 +103,9 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
   const typeClasses = "w-full p-3 rounded-lg text-center font-semibold cursor-pointer transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2";
   const incomeActive = type === TransactionType.INCOME ? "bg-green-600 text-white shadow-lg" : "bg-gray-100 text-gray-700 hover:bg-gray-200";
   const expenseActive = type === TransactionType.EXPENSE ? "bg-red-600 text-white shadow-lg" : "bg-gray-100 text-gray-700 hover:bg-gray-200";
+  const transferActive = mode === TransactionMode.TRANSFER ? "bg-blue-600 text-white shadow-lg" : "bg-white text-gray-700 hover:bg-gray-200";
+  const cashActive = mode === TransactionMode.CASH ? "bg-green-600 text-white shadow-lg" : "bg-white text-gray-700 hover:bg-gray-200";
+
   const inputClasses = "mt-1 block w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm";
   
   const currentCategories = type === TransactionType.INCOME ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
@@ -110,6 +123,17 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onAddTransaction, edi
                     Pengeluaran
                 </button>
             </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">Metode Pembayaran</label>
+          <div className="grid grid-cols-2 gap-3 p-1 bg-gray-100 rounded-lg">
+              <button type="button" onClick={() => setMode(TransactionMode.TRANSFER)} className={`${typeClasses} ${transferActive} focus:ring-blue-500`}>
+                  Transfer
+              </button>
+              <button type="button" onClick={() => setMode(TransactionMode.CASH)} className={`${typeClasses} ${cashActive} focus:ring-green-500`}>
+                  Tunai
+              </button>
+          </div>
         </div>
         <div>
           <label htmlFor="description" className="block text-sm font-medium text-gray-600">Deskripsi</label>

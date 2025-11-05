@@ -3,6 +3,11 @@ export enum TransactionType {
   EXPENSE = 'expense',
 }
 
+export enum TransactionMode {
+  TRANSFER = 'transfer',
+  CASH = 'cash',
+}
+
 export interface Transaction {
   id: string;
   date: string;
@@ -11,6 +16,7 @@ export interface Transaction {
   type: TransactionType;
   proof?: string; // URL data base64 dari gambar bukti
   category?: string; // Kategori transaksi
+  mode?: TransactionMode; // Mode transaksi
 }
 
 export interface Customer {

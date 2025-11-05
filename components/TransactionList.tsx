@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Transaction, TransactionType } from '../types';
+import { Transaction, TransactionType, TransactionMode } from '../types';
 import TrashIcon from './icons/TrashIcon';
 import DownloadIcon from './icons/DownloadIcon';
 import EyeIcon from './icons/EyeIcon';
 import EditIcon from './icons/EditIcon';
 import ConfirmDialog from './ConfirmDialog';
 import ProofViewer from './ProofViewer';
+import TransactionCashIcon from './icons/TransactionCashIcon';
+import TransactionTransferIcon from './icons/TransactionTransferIcon';
 
 // jspdf dan jspdf-autotable dimuat dari tag skrip di index.html
 declare const jspdf: any;
@@ -62,7 +64,7 @@ const TransactionList: React.FC<TransactionListProps> = ({ transactions, onDelet
     doc.setFontSize(18);
     doc.text('Laporan Transaksi', 14, 22);
 
-    const tableColumn = ["Tanggal", "Deskripsi", "Kategori", "Jenis", "Jumlah"];
+    const tableColumn = ["Tanggal", "Deskripsi", "Kategori", "Jenis", "Metode", "Jumlah"];
     const tableRows: (string|number)[][] = [];
 
     const sortedTransactionsForPDF = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -73,6 +75,7 @@ const TransactionList: React.FC<TransactionListProps> = ({ transactions, onDelet
         transaction.description,
         transaction.category ?? 'Tanpa Kategori',
         transaction.type === TransactionType.INCOME ? 'Pemasukan' : 'Pengeluaran',
+        transaction.mode ? (transaction.mode === TransactionMode.CASH ? 'Tunai' : 'Transfer') : 'N/A',
         formatCurrency(transaction.amount)
       ];
       tableRows.push(transactionData);
@@ -128,6 +131,19 @@ const TransactionList: React.FC<TransactionListProps> = ({ transactions, onDelet
                                 <span className="font-medium">{transaction.category}</span>
                                 </>
                             )}
+                             {transaction.mode && (
+                                <>
+                                  <span className="text-gray-300">&bull;</span>
+                                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${
+                                      transaction.mode === TransactionMode.CASH 
+                                      ? 'bg-green-100 text-green-800' 
+                                      : 'bg-blue-100 text-blue-800'
+                                  }`}>
+                                    {transaction.mode === TransactionMode.CASH ? <TransactionCashIcon /> : <TransactionTransferIcon />}
+                                    <span className="capitalize">{transaction.mode === TransactionMode.CASH ? 'Tunai' : 'Transfer'}</span>
+                                  </span>
+                                </>
+                              )}
                         </div>
                       </div>
                     </div>
